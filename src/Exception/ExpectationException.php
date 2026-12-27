@@ -67,7 +67,12 @@ class ExpectationException extends Exception
     public function __toString()
     {
         try {
-            $pageText = $this->pipeString($this->trimString($this->getContext())."\n");
+            $limit = filter_var(getenv('MINK_MAX_CONTEXT_LENGTH'), FILTER_VALIDATE_INT, array(
+                'options' => array('min_range' => 3),
+            ));
+            $context = $this->getContext();
+            $context = false === $limit ? $this->trimString($context) : $this->trimString($context, $limit);
+            $pageText = $this->pipeString($context."\n");
             $string = sprintf("%s\n\n%s%s", $this->getMessage(), $this->getResponseInfo(), $pageText);
         } catch (\Exception $e) {
             return $this->getMessage();

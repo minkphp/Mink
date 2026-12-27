@@ -117,6 +117,24 @@ TXT;
         $this->assertEquals($expected, $exception->__toString());
     }
 
+    public function testConfiguredContextLength()
+    {
+        $driver = $this->createStub(DriverInterface::class);
+        $driver->method('getContent')->willReturn(str_repeat('a', 1000).'Error details');
+        $exception = new ExpectationException('Expectation failure', $driver);
+
+        $previous = getenv('MINK_MAX_CONTEXT_LENGTH');
+        try {
+            putenv('MINK_MAX_CONTEXT_LENGTH=1200');
+            $this->assertStringContainsString('Error details', (string) $exception);
+
+            putenv('MINK_MAX_CONTEXT_LENGTH=invalid');
+            $this->assertStringNotContainsString('Error details', (string) $exception);
+        } finally {
+            putenv(false === $previous ? 'MINK_MAX_CONTEXT_LENGTH' : 'MINK_MAX_CONTEXT_LENGTH='.$previous);
+        }
+    }
+
     public function testExceptionWhileRenderingString()
     {
         $driver = $this->getMockBuilder('Behat\Mink\Driver\DriverInterface')->getMock();
